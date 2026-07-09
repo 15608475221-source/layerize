@@ -1,0 +1,8 @@
+rembg
+onnxruntime
+rapidocr-onnxruntime
+opencv-python
+pillow
+numpy
+pytoshop
+openai

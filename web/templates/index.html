@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Layerize · 智能分层</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<canvas id="particles"></canvas>
+
+<div class="app">
+  <!-- 左:氛围主视觉(铺满) -->
+  <section class="stage">
+    <img class="hand" src="{{ url_for('static', filename='bg.png') }}" alt="">
+    <div class="stage-glow"></div>
+    <div class="orbit" id="orbit"></div>
+    <div class="stage-caption">
+      <h1 class="brand">LAYERIZE</h1>
+      <p class="tagline">AI 智能海报分层 · 一键拆解为可编辑图层</p>
+    </div>
+  </section>
+
+  <!-- 中:操作区 -->
+  <section class="panel">
+    <div class="panel-scroll">
+      <div class="keybar">
+        <input type="password" id="apiKey" class="key-input" placeholder="粘贴你自己的内网网关 API Key(各花各的额度)" autocomplete="off">
+        <button id="keySave" class="key-save">保存</button>
+        <span id="keyState" class="key-state"></span>
+      </div>
+
+      <div class="layersel">
+        <div class="ls-title">选择要分的图层 <span class="ls-hint">· 双击卡片可改提示词 / 选模型</span></div>
+        <div class="ls-grid" id="layerSel"></div>
+      </div>
+
+      <div id="dropzone" class="dropzone">
+        <input type="file" id="fileInput" accept="image/*" hidden>
+        <div class="dz-inner">
+          <div class="dz-icon">⬆</div>
+          <div class="dz-title">拖入或点击上传海报</div>
+          <div class="dz-sub">上传后自动开始分层</div>
+        </div>
+      </div>
+
+      <div id="progress" class="progress hidden">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 120 120" class="ring">
+            <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+            <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52"></circle>
+          </svg>
+          <div class="ring-pct" id="ringPct">0%</div>
+        </div>
+        <div class="prog-label" id="progLabel">准备中…</div>
+        <button class="btn-stop" id="btnStop">停止分层</button>
+      </div>
+
+      <div id="result" class="result hidden">
+        <img id="resultPreview" class="result-preview" src="" alt="">
+        <div class="result-cap" id="resultCap">合成预览</div>
+        <div class="layer-thumbs" id="layerThumbs"></div>
+        <div class="result-actions">
+          <a id="dlPsd" class="btn-primary" href="#" download>下载分层 PSD</a>
+          <button id="againBtn" class="btn-ghost">再分层一张</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 右:历史 -->
+  <aside class="history">
+    <div class="hist-head">
+      <span id="histTitle">我的历史记录</span>
+      <input id="adminTok" class="admin-inp" placeholder="管理员口令" title="填入管理员口令可查看全部用户历史">
+    </div>
+    <div class="hist-list" id="histList"></div>
+  </aside>
+</div>
+
+<!-- 图层编辑弹层 -->
+<div class="modal hidden" id="editModal">
+  <div class="modal-card">
+    <div class="modal-title" id="editTitle">编辑图层</div>
+    <label class="modal-label">模型</label>
+    <select id="editModel" class="modal-select">
+      <option value="gpt-image-2">image2(gpt-image-2)</option>
+      <option value="gemini-3-pro-image">Nano Banana Pro(gemini-3-pro-image)</option>
+    </select>
+    <label class="modal-label">提示词(关键词)</label>
+    <textarea id="editPrompt" class="modal-textarea" rows="5"></textarea>
+    <div class="modal-actions">
+      <button id="editReset" class="btn-ghost">恢复默认</button>
+      <span style="flex:1"></span>
+      <button id="editCancel" class="btn-ghost">取消</button>
+      <button id="editSave" class="btn-primary">保存</button>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

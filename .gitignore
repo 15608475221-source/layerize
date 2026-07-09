@@ -1,0 +1,30 @@
+# 密钥/密码 —— 绝不提交
+.env
+password.txt
+admin_token.txt
+access_token.txt
+secret_key.txt
+
+# 用户数据 —— 不提交
+history.json
+jobs/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# 运行时日志 / 临时文件
+*.log
+*.out
+
+# 二进制工具 / 隧道工具
+tools/
+*.exe
+*.dll
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

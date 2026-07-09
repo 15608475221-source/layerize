@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>图像高清放大 · 4K</title>
+  <link rel="stylesheet" href="/static/style.css?v=5">
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="bg-veil"></div>
+
+  <div id="gate" class="gate hidden">
+    <div class="gate-box glass">
+      <div class="gate-t">请输入访问口令</div>
+      <input id="gatePw" type="password" placeholder="口令" autocomplete="current-password">
+      <button id="gateGo" class="go">进入</button>
+      <div id="gateErr" class="gate-err hidden">口令不对</div>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <header class="hero">
+      <h1>图像高清放大</h1>
+      <p class="sub">上传图片 · AI 重绘至 <b>4K</b> 超清 · 输出 PNG</p>
+    </header>
+
+    <section class="panel glass">
+      <div id="drop" class="drop">
+        <input id="file" type="file" accept="image/*" hidden>
+        <div class="drop-inner">
+          <div class="drop-ico">⬆</div>
+          <div class="drop-t">拖入图片，或<span class="link">点击选择</span></div>
+          <div class="drop-s">支持 PNG / JPG，单张</div>
+        </div>
+        <img id="preview" alt="">
+      </div>
+
+      <div class="controls">
+        <div class="seg" id="sizeSeg">
+          <button data-size="1K">1K</button>
+          <button data-size="2K">2K</button>
+          <button data-size="4K" class="on">4K</button>
+        </div>
+        <details class="adv">
+          <summary>API Key（可选）</summary>
+          <input id="apikey" type="password" placeholder="留空则用服务器 .env 的 Key">
+        </details>
+        <button id="go" class="go" disabled>开始放大</button>
+      </div>
+
+      <div id="prog" class="prog hidden">
+        <div class="bar"><i id="barfill"></i></div>
+        <div class="prow">
+          <span id="plabel">准备中…</span>
+          <button id="stop" class="stop">停止生成</button>
+        </div>
+      </div>
+
+      <div id="resultBox" class="result hidden">
+        <div class="cmpWrap" id="cmpWrap">
+          <img id="result" alt="高清结果">
+          <div class="cmpTop" id="cmpTop"><img id="resultOrig" alt="原图"></div>
+          <div class="cmpDivider" id="cmpDivider"><div class="cmpHandle">‹&nbsp;›</div></div>
+          <span class="cmpTag tagL">原图</span>
+          <span class="cmpTag tagR">4K 高清</span>
+        </div>
+        <div class="rrow">
+          <span id="rmeta"></span>
+          <span class="ractions">
+            <a id="openfull" target="_blank" class="ghost">新窗口看 4K</a>
+            <a id="download" class="dl" download>下载 PNG</a>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel glass">
+      <div class="hhead"><h2>历史记录</h2><button id="refresh" class="ghost">刷新</button></div>
+      <div id="history" class="grid"></div>
+      <div id="emptyHist" class="empty">还没有记录</div>
+    </section>
+  </main>
+
+  <script src="/static/app.js?v=6"></script>
+</body>
+</html>
