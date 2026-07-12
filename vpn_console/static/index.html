@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="雷火VPN">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<title>雷火VPN开关</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #0a0a0a;
+  color: #fff;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  overflow-x: hidden;
+}
+/* 顶部安全区域 */
+.safe-top {
+  height: env(safe-area-inset-top, 20px);
+  width: 100%;
+}
+
+/* ====== 背景粒子 ====== */
+.particles {
+  position: fixed; z-index:0; inset:0;
+  pointer-events:none; overflow:hidden;
+}
+.particle {
+  position: absolute;
+  background: radial-gradient(circle, rgba(255,69,0,.4) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: floatUp linear infinite;
+}
+@keyframes floatUp {
+  0% { transform:translateY(0) translateX(0) scale(1); opacity:0; }
+  10% { opacity:0.6; }
+  90% { opacity:0.2; }
+  100% { transform:translateY(-110dvh) translateX(40px) scale(0.3); opacity:0; }
+}
+
+/* ====== 主体 ====== */
+.container {
+  position: relative; z-index:1;
+  width: 100%; max-width: 420px;
+  padding: 16px 24px;
+  display: flex; flex-direction: column; gap: 20px;
+}
+
+/* ====== 标题 ====== */
+.header {
+  text-align: center;
+}
+.logo {
+  font-size: 44px; margin-bottom: 2px;
+  filter: drop-shadow(0 0 20px rgba(255,69,0,.5));
+}
+.title {
+  font-size: 20px; font-weight: 700;
+  background: linear-gradient(135deg, #ff6a3d, #ff4500);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ====== 开关卡片 ====== */
+.switch-card {
+  background: linear-gradient(135deg, #141414, #1a1a1a);
+  border: 1px solid #222;
+  border-radius: 28px;
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  transition: all 0.5s;
+}
+.switch-card.active {
+  border-color: rgba(255,69,0,.5);
+  box-shadow: 0 0 40px rgba(255,69,0,.15), 0 0 80px rgba(255,69,0,.05);
+}
+
+/* ====== 大开关按钮 ====== */
+.toggle-wrap {
+  position: relative;
+  width: 140px; height: 140px;
+  cursor: pointer;
+}
+.toggle-bg {
+  position: absolute; inset:6px;
+  border-radius: 50%;
+  background: #222;
+  transition: all 0.5s cubic-bezier(.4,0,.2,1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 56px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.4);
+}
+.toggle-bg.on {
+  background: radial-gradient(circle at 30% 30%, #ff6a3d, #cc3300);
+  box-shadow: 0 8px 40px rgba(255,69,0,.5), 0 0 80px rgba(255,69,0,.2);
+}
+
+/* 外圈旋转光晕 */
+.toggle-ring {
+  position: absolute; inset:0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: rgba(255,69,0,.6);
+  animation: spin 3s linear infinite;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.toggle-ring.on {
+  opacity: 1;
+  border-top-color: rgba(255,200,100,.8);
+  box-shadow: inset 0 0 30px rgba(255,69,0,.1);
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* 脉动波 */
+.pulse-wave {
+  position: absolute; inset:-8px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,69,0,.3);
+  animation: pulse 2s ease-out infinite;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.pulse-wave.on { opacity:1; }
+.pulse-wave:nth-child(3) { animation-delay: 0.7s; }
+.pulse-wave:nth-child(4) { animation-delay: 1.4s; }
+@keyframes pulse {
+  0% { transform:scale(1); opacity:.5; }
+  100% { transform:scale(1.6); opacity:0; }
+}
+
+/* 状态文字 */
+.status-text {
+  font-size: 22px; font-weight: 700;
+  transition: all 0.5s;
+}
+.status-sub {
+  font-size: 13px; color: #666;
+  transition: all 0.5s;
+}
+.status-sub.on { color: #ff9966; }
+
+/* ====== 状态列表 ====== */
+.status-list {
+  background: #111;
+  border-radius: 20px;
+  padding: 4px;
+  display: flex; flex-direction: column;
+}
+.status-row {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  border-bottom: 1px solid #1a1a1a;
+}
+.status-row:last-child { border-bottom: none; }
+.status-label {
+  font-size: 14px; color: #888;
+  display: flex; align-items: center; gap: 8px;
+}
+.status-value {
+  font-size: 13px; font-weight: 600;
+}
+.status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+}
+.dot-ok  { background:#00cc66; box-shadow:0 0 8px rgba(0,204,102,.6); }
+.dot-bad { background:#ff3333; box-shadow:0 0 8px rgba(255,51,51,.6); }
+.dot-off { background:#444; }
+
+/* ====== 使用步骤 ====== */
+.guide-card {
+  background: #111;
+  border: 1px solid #1a1a1a;
+  border-radius: 20px;
+  padding: 20px;
+}
+.guide-title {
+  font-size: 15px; font-weight: 700;
+  margin-bottom: 14px;
+  color: #ccc;
+}
+.guide-steps {
+  display: flex; flex-direction: column; gap: 10px;
+}
+.guide-step {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 13px; color: #999; line-height: 1.6;
+}
+.guide-num {
+  width: 22px; height: 22px;
+  background: #222; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: #ff6a3d;
+  flex-shrink: 0; margin-top: 1px;
+}
+.guide-code {
+  display: inline-block;
+  background: #1a1a1a;
+  color: #ff9966;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-family: 'SF Mono', 'Consolas', monospace;
+  font-size: 12px;
+  word-break: break-all;
+}
+
+/* ====== 底部按钮 ====== */
+.actions {
+  display: flex; gap: 12px;
+}
+.btn {
+  flex: 1;
+  padding: 14px;
+  border: 1px solid #333;
+  border-radius: 16px;
+  background: #141414;
+  color: #fff;
+  font-size: 14px; font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+.btn:hover, .btn:active {
+  background: #1a1a1a;
+  border-color: #555;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #ff4500, #cc3300);
+  border: none;
+  font-size: 15px;
+}
+.btn-primary:active {
+  opacity: 0.8;
+  transform: scale(0.97);
+}
+
+/* ====== Toast / 加载 ====== */
+.toast {
+  position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%);
+  background: #222; color: #fff;
+  padding: 12px 24px; border-radius: 30px;
+  font-size: 14px; font-weight: 600;
+  z-index: 999;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s;
+}
+.toast.show { opacity: 1; }
+
+/* ====== 响应式: 超大屏 (手机横屏/平板) ====== */
+@media (min-width: 600px) {
+  .container { padding: 24px 16px; gap: 24px; }
+  .toggle-wrap { width: 170px; height: 170px; }
+  .toggle-bg { font-size: 68px; }
+}
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+<div class="safe-top"></div>
+<div class="container">
+  <!-- 标题 -->
+  <div class="header">
+    <div class="logo">🔥</div>
+    <div class="title">雷火网关 VPN</div>
+  </div>
+
+  <!-- 大开关 -->
+  <div class="switch-card" id="switchCard">
+    <div class="toggle-wrap" id="toggleBtn" onclick="doToggle()">
+      <div class="pulse-wave" id="pw1"></div>
+      <div class="pulse-wave" id="pw2"></div>
+      <div class="toggle-ring" id="ring"></div>
+      <div class="toggle-bg" id="toggleBg">🔌</div>
+    </div>
+    <div class="status-text" id="statusText">点击开启</div>
+    <div class="status-sub" id="statusSub">外网设备可通过你的内网访问雷火网关</div>
+  </div>
+
+  <!-- 状态 -->
+  <div class="status-list">
+    <div class="status-row">
+      <span class="status-label">🔗 VPN 出口</span>
+      <span class="status-value"><span class="status-dot dot-off" id="dotExit"></span> <span id="valExit">未激活</span></span>
+    </div>
+    <div class="status-row">
+      <span class="status-label">🖥️ 本机内网IP</span>
+      <span class="status-value"><code class="guide-code">10.241.13.211</code></span>
+    </div>
+    <div class="status-row">
+      <span class="status-label">🌐 雷火网关连通</span>
+      <span class="status-value"><span class="status-dot" id="dotLeihuo"></span> <span id="valLeihuo">检测中...</span></span>
+    </div>
+    <div class="status-row">
+      <span class="status-label">🛜 Tailscale IP</span>
+      <span class="status-value"><code class="guide-code" id="valTailIP">-</code></span>
+    </div>
+  </div>
+
+  <!-- 手机使用指南 -->
+  <div class="guide-card">
+    <div class="guide-title">📱 手机连接指南</div>
+    <div class="guide-steps">
+      <div class="guide-step"><span class="guide-num">1</span>手机安装 <b>Tailscale</b> App（App Store / Google Play 搜 Tailscale）</div>
+      <div class="guide-step"><span class="guide-num">2</span>登录<b>同一个账号</b>（和这台机器同一个 Tailscale 账号）</div>
+      <div class="guide-step"><span class="guide-num">3</span>在 Tailscale App 里，点 <b>Exit Node</b>，选择这台机器</div>
+      <div class="guide-step"><span class="guide-num">4</span>手机浏览器打开 <span class="guide-code">ai.leihuo.netease.com</span>，能访问=成功</div>
+    </div>
+  </div>
+
+  <!-- 操作按钮 -->
+  <div class="actions">
+    <button class="btn" onclick="refreshStatus()">🔄 刷新</button>
+    <button class="btn" onclick="doLogin()" id="btnLogin">🔐 登录Tailscale</button>
+  </div>
+
+  <!-- 尾部 -->
+  <div style="text-align:center; padding-bottom: 30px;">
+    <span style="font-size:11px; color:#333;">流量通过这台内网机器转发 · 安全加密隧道</span>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ====== 背景粒子 ======
+(function() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 15; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = 20 + Math.random() * 80;
+    p.style.cssText = `
+      left:${Math.random()*100}%;
+      bottom:-${Math.random()*40}px;
+      width:${size}px; height:${size}px;
+      animation-duration:${8+Math.random()*12}s;
+      animation-delay:${Math.random()*10}s;
+    `;
+    container.appendChild(p);
+  }
+})();
+
+// ====== Toast ======
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// ====== 状态刷新 ======
+async function refreshStatus() {
+  try {
+    const res = await fetch('/api/status');
+    const d = await res.json();
+    renderStatus(d);
+    return d;
+  } catch(e) {
+    showToast('连接失败，请检查服务器');
+  }
+}
+
+function renderStatus(d) {
+  const isOn = d.switch_on && d.exit_node_advertised;
+
+  // 开关视觉
+  const card = document.getElementById('switchCard');
+  const bg = document.getElementById('toggleBg');
+  const ring = document.getElementById('ring');
+  const pw1 = document.getElementById('pw1');
+  const pw2 = document.getElementById('pw2');
+  const statusText = document.getElementById('statusText');
+  const statusSub = document.getElementById('statusSub');
+
+  if (isOn) {
+    card.classList.add('active');
+    bg.classList.add('on');
+    bg.textContent = '🔥';
+    ring.classList.add('on');
+    pw1.classList.add('on'); pw2.classList.add('on');
+    statusText.textContent = '已开启 · 运行中';
+    statusSub.textContent = '外网设备正通过本机访问雷火网关';
+    statusSub.classList.add('on');
+  } else {
+    card.classList.remove('active');
+    bg.classList.remove('on');
+    bg.textContent = '🔌';
+    ring.classList.remove('on');
+    pw1.classList.remove('on'); pw2.classList.remove('on');
+    statusText.textContent = '点击开启';
+    statusSub.textContent = '外网设备可通过你的内网访问雷火网关';
+    statusSub.classList.remove('on');
+  }
+
+  // 状态列表
+  setDot('dotExit', isOn);
+  document.getElementById('valExit').textContent = isOn ? '运行中' : (d.tailscale_running ? '待启用' : '未登录');
+
+  setDot('dotLeihuo', d.connected_to_leihuo);
+  document.getElementById('valLeihuo').textContent = d.connected_to_leihuo ? '已连通' : '未连通';
+
+  document.getElementById('valTailIP').textContent = d.tailscale_ip || (d.tailscale_running ? '获取中...' : '未连接');
+}
+
+function setDot(id, ok) {
+  const el = document.getElementById(id);
+  el.className = 'status-dot ' + (ok ? 'dot-ok' : 'dot-bad');
+}
+
+// ====== 开关切换 ======
+async function doToggle() {
+  const btn = document.getElementById('toggleBg');
+  if (btn.style.opacity === '0.4') return; // 防连点
+  btn.style.opacity = '0.4';
+  try {
+    const res = await fetch('/api/toggle', { method:'POST' });
+    const d = await res.json();
+    renderStatus(d);
+    showToast(d.switch_on && d.exit_node_advertised ? '✅ VPN出口已开启' : '⏹️ VPN出口已关闭');
+  } catch(e) {
+    showToast('操作失败，请重试');
+  }
+  setTimeout(() => { btn.style.opacity = '1'; }, 500);
+}
+
+// ====== 登录 ======
+async function doLogin() {
+  showToast('正在启动登录...');
+  try {
+    await fetch('/api/login');
+    showToast('请在电脑浏览器完成登录');
+  } catch(e) {
+    showToast('登录启动失败');
+  }
+}
+
+// ====== 注册 Service Worker ======
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js');
+}
+
+// ====== 初始加载 ======
+refreshStatus();
+setInterval(refreshStatus, 10000);
+</script>
+</body>
+</html>
