@@ -29,7 +29,7 @@ const LAYERS=[
   {key:'装饰元素',label:'装饰元素',ico:'✦'},
   {key:'背景',label:'背景',ico:'▦'},
 ];
-const MODEL_SHORT={'gpt-image-2':'image2','gemini-3-pro-image':'Nano Banana'};
+const MODEL_SHORT={'gpt-image-2':'image2','gemini-3-pro-image':'Nano Banana','doubao-seedance-2-0-260128':'Seedance'};
 let DEFAULTS={};                 // key -> 默认提示词
 let selected=new Set(LAYERS.map(l=>l.key));
 let overrides=JSON.parse(localStorage.getItem('layerize_ov')||'{}'); // key->{prompt,model}

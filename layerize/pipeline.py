@@ -59,6 +59,18 @@ def _gpt_edit(img_bytes, prompt, cfg, model=None):
     return np.asarray(g)
 
 
+def _doubao_edit(img_bytes, prompt, cfg, model=None):
+    base = cfg.base_url.rstrip("/")
+    files = {"image": ("image.png", img_bytes, "image/png")}
+    data = {"model": model or "doubao-seedance-2-0-260128", "prompt": prompt, "n": "1", "size": "auto"}
+    r = requests.post(base + "/v1/video/generations", headers={"Authorization": f"Bearer {cfg.api_key}"},
+                      files=files, data=data, timeout=300)
+    if r.status_code >= 400:
+        raise RuntimeError(f"doubao-seedance {r.status_code}: {r.text[:200]}")
+    g = Image.open(io.BytesIO(base64.b64decode(r.json()["data"][0]["b64_json"]))).convert("RGB")
+    return np.asarray(g)
+
+
 _RATIOS = {"1:1": 1.0, "3:4": 0.75, "4:3": 4/3, "2:3": 2/3, "3:2": 1.5, "9:16": 0.5625, "16:9": 16/9}
 
 
@@ -177,6 +189,8 @@ def run(input_path, out_dir, on_progress=None, should_cancel=None, keep_color=Tr
                 g = _gem.generate_image(orig_rgb_full, prompt, base_url=gbase, api_key=cfg.api_key,
                                         model=model, aspect_ratio=ratio)
                 return g[:, :, :3] if (g.ndim == 3 and g.shape[2] == 4) else g
+            if model.startswith("doubao"):
+                return _doubao_edit(IMG, prompt, cfg, model=model)
             return _gpt_edit(IMG, prompt, cfg, model=model)
 
         # 超时/网络/网关5xx 自动重试,重试间响应"停止"
